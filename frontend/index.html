@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recallix</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+
+  <!-- Apply saved or system theme before first paint to avoid white flash -->
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("recallix_theme");
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var initialTheme =
+        savedTheme === "dark" || savedTheme === "light" ? savedTheme : (prefersDark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", initialTheme);
+    } catch (e) {}
+  </script>
+
+  <!-- Display & UI typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/base.css?v=9" />
+  <link rel="stylesheet" href="css/layout.css?v=9" />
+  <link rel="stylesheet" href="css/components.css?v=9" />
+</head>
+<body>
+  <!-- Shown briefly while Firebase checks the active session -->
+  <div id="auth-loading" class="auth-loading" role="status" aria-live="polite">
+    <div class="wordmark wordmark--loading">
+      <img
+        src="assets/logo.png"
+        alt="Recallix logo"
+        class="brand-logo brand-logo--loading"
+        width="143"
+        height="114"
+      />
+      <span class="wordmark__text">Recallix</span>
+    </div>
+    <div class="auth-loading__status">
+      <div class="spinner" aria-hidden="true"></div>
+      <span>Checking your session...</span>
+    </div>
+  </div>
+
+  <!-- Public Recallix Home / Landing Page (visible when unauthenticated on #home) -->
+  <div id="public-home" class="public-home" hidden>
+    <header class="pub-header">
+      <div class="pub-container pub-nav">
+        <a href="#home" class="wordmark pub-brand">
+          <img
+            src="assets/logo.png"
+            alt="Recallix logo"
+            class="brand-logo brand-logo--sidebar"
+            width="143"
+            height="114"
+          />
+          <span class="wordmark__text">Recallix</span>
+        </a>
+
+        <nav class="pub-nav__links" aria-label="Public navigation">
+          <a href="#home" class="pub-nav__link">Home</a>
+          <a href="#features" class="pub-nav__link">Features</a>
+          <a href="#how-it-works" class="pub-nav__link">How It Works</a>
+          <a href="#about" class="pub-nav__link">About</a>
+        </nav>
+
+        <div class="pub-nav__actions">
+          <a href="#login" class="pub-nav__signin">Sign In</a>
+          <a href="#signup" class="btn-primary btn-sm">Get Started</a>
+          <button
+            id="pub-menu-toggle"
+            type="button"
+            class="icon-btn pub-menu-btn"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="pub-mobile-menu"
+          >
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="pub-mobile-menu" class="pub-mobile-menu" hidden>
+        <a href="#home" class="pub-mobile-menu__link">Home</a>
+        <a href="#features" class="pub-mobile-menu__link">Features</a>
+        <a href="#how-it-works" class="pub-mobile-menu__link">How It Works</a>
+        <a href="#about" class="pub-mobile-menu__link">About</a>
+        <div class="pub-mobile-menu__actions">
+          <a href="#login" class="btn-secondary btn-full">Sign In</a>
+          <a href="#signup" class="btn-primary btn-full">Get Started</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero Section -->
+      <section class="pub-hero">
+        <div class="pub-container pub-hero__grid">
+          <div class="pub-hero__copy">
+            <span class="pub-eyebrow">AI Learning Companion</span>
+            <h1 class="pub-hero__title">Learn Smarter. Remember Longer.</h1>
+            <p class="pub-hero__desc">
+              Upload your lecture notes and documents, generate AI-powered flashcards and quizzes, and track your mastery &mdash; all in one focused workspace.
+            </p>
+            <div class="pub-hero__actions">
+              <a href="#signup" class="btn-primary pub-cta-lg">
+                <span>Get Started</span>
+                <i data-lucide="arrow-right"></i>
+              </a>
+              <a href="#features" class="btn-secondary pub-cta-lg">Explore Features</a>
+            </div>
+            <p class="pub-hero__note">Supports PDF, DOCX, PPTX, TXT &amp; pasted study notes</p>
+          </div>
+
+          <!-- Interactive product preview -->
+          <div class="pub-preview" aria-label="Recallix study workspace preview">
+            <div class="pub-preview__bar">
+              <span id="pub-preview-deck" class="pub-preview__tab">Biology 101 &middot; Active Recall</span>
+              <span id="pub-preview-count" class="pub-preview__badge">1 / 3</span>
+            </div>
+
+            <button
+              id="pub-preview-card"
+              type="button"
+              class="pub-preview__card pub-preview__card--interactive"
+              aria-pressed="false"
+            >
+              <span id="pub-preview-side" class="pub-preview__side">Question &middot; Tap to reveal</span>
+              <p id="pub-preview-question" class="pub-preview__question">
+                How does ATP synthase generate ATP across the inner mitochondrial membrane?
+              </p>
+              <div id="pub-preview-answer" class="pub-preview__answer" hidden>
+                Proton flow down the electrochemical gradient drives rotation of the F<sub>0</sub>F<sub>1</sub> complex, phosphorylating ADP to ATP.
+              </div>
+            </button>
+
+            <div class="pub-preview__controls">
+              <button id="pub-preview-flip" type="button" class="btn-secondary btn-sm">Reveal Answer</button>
+              <button id="pub-preview-next" type="button" class="dash-text-btn">Next card &rarr;</button>
+            </div>
+
+            <div class="pub-preview__metrics">
+              <div class="pub-preview__stat">
+                <span class="pub-preview__stat-label">Mastery</span>
+                <span class="pub-preview__stat-val">82%</span>
+              </div>
+              <div class="pub-preview__stat">
+                <span class="pub-preview__stat-label">Quiz Avg</span>
+                <span class="pub-preview__stat-val">90%</span>
+              </div>
+              <div class="pub-preview__stat">
+                <span class="pub-preview__stat-label">Streak</span>
+                <span class="pub-preview__stat-val">🔥 6 days</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features Section (4 clean cards) -->
+      <section id="features" class="pub-section pub-section--surface">
+        <div class="pub-container">
+          <div class="pub-section__head">
+            <span class="pub-kicker">Features</span>
+            <h2 class="pub-section__title">Everything you need to study with clarity</h2>
+            <p class="pub-section__sub">
+              Built around active recall, spaced practice, and clear feedback without clutter.
+            </p>
+          </div>
+
+          <div class="pub-features-grid">
+            <article class="pub-feature-card">
+              <span class="pub-feature-icon">
+                <i data-lucide="layers"></i>
+              </span>
+              <h3 class="pub-feature-card__title">AI Flashcards</h3>
+              <p class="pub-feature-card__desc">
+                Transform documents into interactive flashcards.
+              </p>
+            </article>
+
+            <article class="pub-feature-card">
+              <span class="pub-feature-icon">
+                <i data-lucide="circle-help"></i>
+              </span>
+              <h3 class="pub-feature-card__title">Smart Quizzes</h3>
+              <p class="pub-feature-card__desc">
+                Test your understanding with AI-generated questions.
+              </p>
+            </article>
+
+            <article class="pub-feature-card">
+              <span class="pub-feature-icon">
+                <i data-lucide="folder"></i>
+              </span>
+              <h3 class="pub-feature-card__title">Study Spaces</h3>
+              <p class="pub-feature-card__desc">
+                Organize your courses, materials, and study decks in one place.
+              </p>
+            </article>
+
+            <article class="pub-feature-card">
+              <span class="pub-feature-icon">
+                <i data-lucide="bar-chart-3"></i>
+              </span>
+              <h3 class="pub-feature-card__title">Learning Analytics</h3>
+              <p class="pub-feature-card__desc">
+                Discover strengths and topics that need revision.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works (3 simple steps) -->
+      <section id="how-it-works" class="pub-section">
+        <div class="pub-container">
+          <div class="pub-section__head">
+            <span class="pub-kicker">How It Works</span>
+            <h2 class="pub-section__title">From notes to mastery in three steps</h2>
+          </div>
+
+          <div class="pub-steps-grid">
+            <article class="pub-step-card">
+              <span class="pub-step-num">01</span>
+              <h3 class="pub-step-card__title">Upload your study material</h3>
+              <p class="pub-step-card__desc">
+                Drop in lecture PDFs, Word notes, slide decks, or paste your own summaries.
+              </p>
+            </article>
+
+            <article class="pub-step-card">
+              <span class="pub-step-num">02</span>
+              <h3 class="pub-step-card__title">Generate flashcards and quizzes</h3>
+              <p class="pub-step-card__desc">
+                Recallix extracts key concepts into structured decks and multiple-choice checks.
+              </p>
+            </article>
+
+            <article class="pub-step-card">
+              <span class="pub-step-num">03</span>
+              <h3 class="pub-step-card__title">Study, practise and track your progress</h3>
+              <p class="pub-step-card__desc">
+                Drill your queue, review weak topics, and build a consistent daily streak.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- About Section -->
+      <section id="about" class="pub-section pub-section--surface">
+        <div class="pub-container pub-about">
+          <span class="pub-kicker">About Recallix</span>
+          <h2 class="pub-section__title">Designed for calm, focused study</h2>
+          <p class="pub-about__text">
+            Recallix replaces scattered notes and passive re-reading with a single distraction-free workspace. By pairing AI-structured flashcards and quizzes with honest progress tracking, you spend less time organizing and more time remembering what matters.
+          </p>
+        </div>
+      </section>
+
+      <!-- Final CTA -->
+      <section class="pub-section pub-final-cta">
+        <div class="pub-container pub-cta-box">
+          <h2 class="pub-cta-box__title">Make Every Study Session Count.</h2>
+          <p class="pub-cta-box__sub">Create your free workspace and turn your notes into lasting knowledge.</p>
+          <div class="pub-cta-box__actions">
+            <a href="#signup" class="btn-primary pub-cta-lg">Get Started</a>
+            <a href="#login" class="btn-secondary pub-cta-lg">Sign In</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pub-footer">
+      <div class="pub-container pub-footer__inner">
+        <div class="pub-footer__brand">
+          <a href="#home" class="wordmark pub-brand">
+            <img
+              src="assets/logo.png"
+              alt="Recallix logo"
+              class="brand-logo brand-logo--sidebar"
+              width="143"
+              height="114"
+            />
+            <span class="wordmark__text">Recallix</span>
+          </a>
+          <p class="pub-footer__copy">&copy; 2026 Recallix. All rights reserved.</p>
+        </div>
+
+        <nav class="pub-footer__links" aria-label="Footer navigation">
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#about">About</a>
+          <a href="#login">Sign In</a>
+          <a href="#signup">Get Started</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Public Authentication Views -->
+  <div id="auth-shell" class="auth-shell" hidden>
+    <div class="auth-container">
+      <div class="auth-top-nav">
+        <a href="#home" class="form-link">&larr; Back to Home</a>
+      </div>
+      <div class="auth-brand">
+        <span class="wordmark wordmark--center wordmark--auth">
+          <img
+            src="assets/logo.png"
+            alt="Recallix logo"
+            class="brand-logo brand-logo--auth"
+            width="143"
+            height="114"
+          />
+          <span class="wordmark__text">Recallix</span>
+        </span>
+        <p class="auth-brand__tagline">Turn study documents into focused flashcards</p>
+      </div>
+
+      <!-- Login View -->
+      <section id="view-login" class="auth-view" data-auth-view="login">
+        <div class="auth-card">
+          <div class="auth-card__header">
+            <h1 class="auth-card__title">Sign in to your account</h1>
+            <p class="auth-card__subtitle">Enter your email and password to continue studying.</p>
+          </div>
+
+          <div id="login-alert" class="auth-alert" role="alert" aria-live="polite" hidden></div>
+
+          <form id="login-form" class="auth-form" novalidate>
+            <div class="form-group">
+              <label for="login-email" class="form-label">Email address</label>
+              <input
+                id="login-email"
+                type="email"
+                class="form-input"
+                placeholder="you@university.edu"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <div class="form-label-row">
+                <label for="login-password" class="form-label">Password</label>
+                <a href="#forgot-password" class="form-link">Forgot password?</a>
+              </div>
+              <div class="input-wrap">
+                <input
+                  id="login-password"
+                  type="password"
+                  class="form-input form-input--with-toggle"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="input-toggle"
+                  data-toggle-password="login-password"
+                  aria-label="Show password"
+                >
+                  <i data-lucide="eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <button id="login-submit" type="submit" class="btn-primary btn-full">
+              <span>Sign in</span>
+            </button>
+          </form>
+
+          <div class="auth-footer">
+            New to Recallix? <a href="#signup" class="form-link">Create an account</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sign Up View -->
+      <section id="view-signup" class="auth-view" data-auth-view="signup">
+        <div class="auth-card">
+          <div class="auth-card__header">
+            <h1 class="auth-card__title">Create your Recallix account</h1>
+            <p class="auth-card__subtitle">Start organizing your study materials and flashcard decks.</p>
+          </div>
+
+          <div id="signup-alert" class="auth-alert" role="alert" aria-live="polite" hidden></div>
+
+          <form id="signup-form" class="auth-form" novalidate>
+            <div class="form-group">
+              <label for="signup-name" class="form-label">Full name</label>
+              <input
+                id="signup-name"
+                type="text"
+                class="form-input"
+                placeholder="Jordan Taylor"
+                autocomplete="name"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="signup-email" class="form-label">Email address</label>
+              <input
+                id="signup-email"
+                type="email"
+                class="form-input"
+                placeholder="you@university.edu"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="signup-password" class="form-label">Password</label>
+              <div class="input-wrap">
+                <input
+                  id="signup-password"
+                  type="password"
+                  class="form-input form-input--with-toggle"
+                  placeholder="At least 6 characters"
+                  autocomplete="new-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="input-toggle"
+                  data-toggle-password="signup-password"
+                  aria-label="Show password"
+                >
+                  <i data-lucide="eye"></i>
+                </button>
+              </div>
+              <span class="form-hint">Must be at least 6 characters.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="signup-confirm" class="form-label">Confirm password</label>
+              <div class="input-wrap">
+                <input
+                  id="signup-confirm"
+                  type="password"
+                  class="form-input form-input--with-toggle"
+                  placeholder="Re-enter your password"
+                  autocomplete="new-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="input-toggle"
+                  data-toggle-password="signup-confirm"
+                  aria-label="Show password"
+                >
+                  <i data-lucide="eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <button id="signup-submit" type="submit" class="btn-primary btn-full">
+              <span>Create account</span>
+            </button>
+          </form>
+
+          <div class="auth-footer">
+            Already have an account? <a href="#login" class="form-link">Sign in</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Forgot Password View -->
+      <section id="view-forgot-password" class="auth-view" data-auth-view="forgot-password">
+        <div class="auth-card">
+          <div class="auth-card__header">
+            <h1 class="auth-card__title">Reset your password</h1>
+            <p class="auth-card__subtitle">
+              Enter your email address and we will send you a password reset link.
+            </p>
+          </div>
+
+          <div id="forgot-alert" class="auth-alert" role="alert" aria-live="polite" hidden></div>
+
+          <form id="forgot-form" class="auth-form" novalidate>
+            <div class="form-group">
+              <label for="forgot-email" class="form-label">Email address</label>
+              <input
+                id="forgot-email"
+                type="email"
+                class="form-input"
+                placeholder="you@university.edu"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <button id="forgot-submit" type="submit" class="btn-primary btn-full">
+              <span>Send reset link</span>
+            </button>
+          </form>
+
+          <div class="auth-footer">
+            Remembered your password? <a href="#login" class="form-link">Back to sign in</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Protected App Shell (hidden unless authenticated) -->
+  <div id="app-container" hidden>
+    <!-- Mobile header bar (visible below 768px) -->
+    <header class="mobile-header">
+      <a href="#dashboard" class="wordmark">
+        <img
+          src="assets/logo.png"
+          alt="Recallix logo"
+          class="brand-logo brand-logo--mobile"
+          width="143"
+          height="114"
+        />
+        <span class="wordmark__text">Recallix</span>
+      </a>
+      <button
+        id="menu-toggle"
+        class="icon-btn"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="sidebar"
+      >
+        <i data-lucide="menu"></i>
+      </button>
+    </header>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <!-- Left navigation sidebar -->
+      <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+        <a href="#dashboard" class="wordmark">
+          <img
+            src="assets/logo.png"
+            alt="Recallix logo"
+            class="brand-logo brand-logo--sidebar"
+            width="143"
+            height="114"
+          />
+          <span class="wordmark__text">Recallix</span>
+        </a>
+
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Learn</div>
+          <ul class="nav-list">
+            <li>
+              <a href="#dashboard" class="nav-link" data-nav="dashboard">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a href="#upload" class="nav-link" data-nav="upload">
+                <i data-lucide="upload"></i>
+                <span>Upload</span>
+              </a>
+            </li>
+            <li>
+              <a href="#spaces" class="nav-link" data-nav="spaces">
+                <i data-lucide="folder"></i>
+                <span>Study Spaces</span>
+              </a>
+            </li>
+            <li>
+              <a href="#documents" class="nav-link" data-nav="documents">
+                <i data-lucide="files"></i>
+                <span>Document Library</span>
+              </a>
+            </li>
+            <li>
+              <a href="#flashcards" class="nav-link" data-nav="flashcards">
+                <i data-lucide="layers"></i>
+                <span>Flashcards</span>
+              </a>
+            </li>
+            <li>
+              <a href="#quiz" class="nav-link" data-nav="quiz">
+                <i data-lucide="circle-help"></i>
+                <span>Quiz</span>
+              </a>
+            </li>
+          </ul>
+
+          <div class="nav-section-label">Insights &amp; Tools</div>
+          <ul class="nav-list">
+            <li>
+              <a href="#analytics" class="nav-link" data-nav="analytics">
+                <i data-lucide="bar-chart-3"></i>
+                <span>Analytics</span>
+              </a>
+            </li>
+            <li>
+              <a href="#revision" class="nav-link" data-nav="revision">
+                <i data-lucide="repeat"></i>
+                <span>Revision</span>
+              </a>
+            </li>
+            <li>
+              <a href="#techniques" class="nav-link" data-nav="techniques">
+                <i data-lucide="brain"></i>
+                <span>Learning Techniques</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Authenticated user info, theme toggle & logout -->
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <span id="sidebar-user-initials" class="user-monogram">U</span>
+            <div class="sidebar-user__info">
+              <div id="sidebar-user-name" class="sidebar-user__name">User</div>
+              <div id="sidebar-user-email" class="sidebar-user__email"></div>
+            </div>
+          </div>
+          <button
+            id="theme-toggle"
+            type="button"
+            class="btn-secondary btn-theme-toggle"
+            aria-label="Switch to dark mode"
+            aria-pressed="false"
+          >
+            <i data-lucide="moon"></i>
+            <span id="theme-toggle-label">Dark mode</span>
+          </button>
+          <button id="logout-btn" type="button" class="btn-logout">
+            <i data-lucide="log-out"></i>
+            <span>Log out</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main single-page views -->
+      <main class="main-content">
+        <div class="content-container">
+
+          <!-- Dashboard View -->
+          <section id="view-dashboard" class="view" data-view="dashboard">
+            <div class="page-header dash-header">
+              <div>
+                <h1 id="welcome-heading" class="page-title">Welcome back</h1>
+                <p id="welcome-subtitle" class="page-subtitle">
+                  Small daily sessions build lasting memory.
+                </p>
+              </div>
+              <div class="page-actions">
+                <a id="dash-continue-top-btn" href="#flashcards" class="btn-secondary btn-sm">
+                  <i data-lucide="play"></i>
+                  <span>Continue Learning</span>
+                </a>
+                <a href="#upload" class="btn-primary btn-sm">
+                  <i data-lucide="plus"></i>
+                  <span>Quick Upload</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Quick Actions Shortcuts -->
+            <nav class="dash-quick-actions" aria-label="Quick study actions">
+              <a href="#upload" class="dash-quick-chip">
+                <i data-lucide="file-up"></i>
+                <span>Upload Material</span>
+              </a>
+              <a href="#upload" class="dash-quick-chip">
+                <i data-lucide="sparkles"></i>
+                <span>Generate Flashcards</span>
+              </a>
+              <a href="#quiz" class="dash-quick-chip">
+                <i data-lucide="circle-help"></i>
+                <span>Take a Quiz</span>
+              </a>
+              <a href="#revision" class="dash-quick-chip">
+                <i data-lucide="repeat"></i>
+                <span>Start Revision</span>
+              </a>
+              <a href="#techniques" class="dash-quick-chip">
+                <i data-lucide="timer"></i>
+                <span>Focus Timer</span>
+              </a>
+            </nav>
+
+            <!-- XP & Level Journey Banner -->
+            <section id="dash-xp-bar" class="dash-xp-bar" aria-label="XP and level progress">
+              <div class="dash-xp-bar__left">
+                <span class="dash-xp-medallion" aria-hidden="true">
+                  <i data-lucide="star"></i>
+                </span>
+                <div class="dash-xp-bar__level-group">
+                  <span class="dash-xp-bar__kicker">Current Level</span>
+                  <span id="dash-level-name" class="dash-xp-bar__level">Beginner</span>
+                </div>
+                <span id="dash-xp-total" class="dash-xp-pill">0 XP</span>
+              </div>
+              <div class="dash-xp-bar__center">
+                <div class="dash-xp-goal-head">
+                  <span class="dash-xp-goal-label">Level Progress</span>
+                  <span id="dash-xp-next" class="dash-xp-next">100 XP to Learner</span>
+                </div>
+                <div class="progress-track progress-track--full dash-xp-track">
+                  <div id="dash-xp-fill" class="progress-fill dash-xp-fill" style="width: 0%;"></div>
+                </div>
+              </div>
+              <div class="dash-xp-bar__right">
+                <span id="dash-freeze-pill" class="dash-freeze-pill" title="Streak Freezes protect your streak if you miss a day (earned every 7-day streak)">
+                  <i data-lucide="snowflake"></i>
+                  <span id="dash-freeze-count">0</span>
+                  <span>Freeze</span>
+                </span>
+              </div>
+            </section>
+
+            <!-- Today's Missions & Daily Study Streak (Primary Journey Row) -->
+            <div class="dash-progress-row">
+              <section id="dash-missions-card" class="dash-flat-panel dash-panel--missions" aria-label="Today's missions">
+                <div class="dash-flat-panel__head">
+                  <div class="dash-flat-panel__title-group">
+                    <h2 class="dash-flat-panel__title">
+                      <i data-lucide="target"></i>
+                      <span>Today's Missions</span>
+                    </h2>
+                    <span id="dash-missions-meta" class="dash-flat-panel__meta">0 of 3 completed</span>
+                  </div>
+                  <span id="dash-missions-badge" class="dash-goal-pill" hidden>
+                    <i data-lucide="sparkles"></i>
+                    <span>All done!</span>
+                  </span>
+                </div>
+                <ul id="dash-missions-list" class="dash-missions-list"></ul>
+              </section>
+
+              <section id="study-streak-card" class="dash-flat-panel dash-panel--streak streak-showcase" aria-label="Daily study streak">
+                <div class="streak-showcase__top">
+                  <span class="streak-showcase__title">Study Streak</span>
+                  <div class="dash-flat-panel__actions">
+                    <span id="streak-milestone-badge" class="dash-goal-pill" hidden>Milestone!</span>
+                    <span id="streak-today-badge" class="dash-today-status">Study today</span>
+                  </div>
+                </div>
+
+                <div class="streak-hero-box">
+                  <div id="streak-flame-icon" class="streak-main-flame" aria-hidden="true">
+                    <svg class="streak-main-flame__svg" viewBox="0 0 96 112" fill="none">
+                      <path
+                        class="streak-flame-outer"
+                        d="M49.5 6C51 22 65 29 73 43C82 58 84 79 71 94C63 103 55 107 48 107C31 107 15 94 15 74C15 57 25 46 31 35C35 27 36 18 35 12C41 15 46 12 49.5 6Z"
+                      />
+                      <path
+                        class="streak-flame-inner"
+                        d="M49 42C53 53 64 59 64 74C64 88 55 98 46 98C36 98 29 89 29 77C29 66 37 59 42 50C45 45 47 43 49 42Z"
+                      />
+                    </svg>
+                    <span id="streak-current-number" class="streak-main-flame__num">0</span>
+                  </div>
+                  <div id="streak-current-value" class="streak-hero-box__label">0 day streak</div>
+                </div>
+
+                <div
+                  id="streak-week-calendar"
+                  class="streak-week-flames"
+                  role="list"
+                  aria-label="Last 7 days study activity"
+                ></div>
+
+                <div class="streak-showcase__meta">
+                  <span id="streak-longest-value">Longest: 0 days</span>
+                  <span aria-hidden="true">&middot;</span>
+                  <span id="streak-total-days">Active days: 0</span>
+                </div>
+                <div id="streak-day-inspector" class="dash-streak-inspector" aria-live="polite">
+                  Click or hover a day to see recorded activity
+                </div>
+              </section>
+            </div>
+
+            <!-- Continue Learning Spotlight -->
+            <section id="dash-continue-card" class="dash-continue" aria-label="Continue learning">
+              <div class="dash-continue__left">
+                <span class="dash-continue__icon" aria-hidden="true">
+                  <i data-lucide="book-open"></i>
+                </span>
+                <div class="dash-continue__info">
+                  <span class="dash-continue__kicker">Continue Learning</span>
+                  <div id="dash-continue-title" class="dash-continue__title">No active deck yet</div>
+                  <div id="dash-continue-meta" class="dash-continue__meta">
+                    Upload a document to generate your first flashcard deck.
+                  </div>
+                </div>
+              </div>
+              <div class="dash-continue__right">
+                <a id="dash-due-pill" href="#revision" class="dash-due-pill" hidden>0 due today</a>
+                <div class="dash-continue__progress-wrap">
+                  <div class="progress-track dash-continue__track">
+                    <div id="dash-continue-fill" class="progress-fill" style="width: 0%;"></div>
+                  </div>
+                  <span id="dash-continue-pct" class="dash-pct-label">0%</span>
+                </div>
+                <button id="dash-continue-btn" type="button" class="btn-primary btn-sm">
+                  <span>Continue Studying</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+            </section>
+
+            <!-- Slim Horizontal Study Recommendation -->
+            <section id="dash-ai-banner" class="dash-notice" aria-label="Study recommendation">
+              <div class="dash-notice__main">
+                <i data-lucide="sparkles" class="dash-notice__icon"></i>
+                <p class="dash-notice__copy">
+                  <strong id="dash-ai-title">Next step:</strong>
+                  <span id="dash-ai-message">Loading your study recommendation...</span>
+                </p>
+              </div>
+              <a id="dash-ai-action-btn" href="#upload" class="dash-notice__link">
+                <span id="dash-ai-action-label">Upload Material</span>
+                <i data-lucide="arrow-right"></i>
+              </a>
+            </section>
+
+            <!-- Unified 3-Column KPI Strip -->
+            <div id="stats-grid" class="dash-kpi-strip"></div>
+
+            <!-- Today's Focus & Study Achievements -->
+            <div class="dash-progress-row">
+              <section id="study-goal-card" class="dash-flat-panel dash-panel--focus" aria-label="Today's focus">
+                <div class="dash-flat-panel__head">
+                  <div class="dash-flat-panel__title-group">
+                    <h2 class="dash-flat-panel__title">
+                      <i data-lucide="zap"></i>
+                      <span>Today's Focus</span>
+                    </h2>
+                    <span class="dash-flat-panel__meta">Daily study target</span>
+                  </div>
+                  <div class="dash-flat-panel__actions">
+                    <span id="study-goal-badge" class="dash-goal-pill" hidden>
+                      <i data-lucide="trophy"></i>
+                      <span>Goal reached!</span>
+                    </span>
+                    <button id="study-goal-edit-btn" type="button" class="dash-text-btn" title="Adjust daily action target">Edit</button>
+                  </div>
+                </div>
+
+                <div id="study-goal-status" class="upload-status view-status-bar" role="status" aria-live="polite" hidden></div>
+
+                <div class="dash-focus-body">
+                  <div class="dash-ring-wrap" aria-hidden="true">
+                    <svg class="dash-ring" viewBox="0 0 64 64">
+                      <circle class="dash-ring__track" cx="32" cy="32" r="26" />
+                      <circle id="study-goal-ring-fill" class="dash-ring__fill" cx="32" cy="32" r="26" />
+                    </svg>
+                    <span id="study-goal-percent" class="dash-ring__pct">0%</span>
+                  </div>
+                  <div class="dash-focus-stats">
+                    <div id="study-goal-count" class="dash-focus-stats__main">0 / 10 actions today</div>
+                    <div id="study-goal-remaining" class="dash-focus-stats__sub">10 remaining to hit today's goal</div>
+                    <div class="progress-track progress-track--full dash-goal-track">
+                      <div id="study-goal-fill" class="progress-fill" style="width: 0%;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <form id="study-goal-form" class="study-goal-edit" hidden>
+                  <label for="study-goal-input" class="form-label">Daily target</label>
+                  <input
+                    id="study-goal-input"
+                    type="number"
+                    min="1"
+                    max="500"
+                    class="form-input study-goal-input"
+                    required
+                  />
+                  <button type="submit" class="btn-primary btn-sm">Save</button>
+                  <button id="study-goal-cancel-btn" type="button" class="btn-secondary btn-sm">Cancel</button>
+                </form>
+              </section>
+
+              <section id="dash-achievements-card" class="dash-flat-panel dash-panel--achievements" aria-label="Study achievements">
+                <div class="dash-flat-panel__head">
+                  <div class="dash-flat-panel__title-group">
+                    <h2 class="dash-flat-panel__title">
+                      <i data-lucide="award"></i>
+                      <span>Study Achievements</span>
+                    </h2>
+                    <span id="dash-achievements-meta" class="dash-flat-panel__meta">0 of 9 unlocked</span>
+                  </div>
+                </div>
+                <div id="dash-achievements-grid" class="dash-badges-grid"></div>
+              </section>
+            </div>
+
+            <!-- Borderless Hairline Recent Activity Feed -->
+            <section id="recent-activity-card" class="dash-feed" aria-label="Recent study activity">
+              <div class="dash-feed__head">
+                <h2 class="dash-feed__title">Recent Activity</h2>
+                <div class="dash-underline-tabs" role="tablist" aria-label="Recent workspace items">
+                  <button
+                    type="button"
+                    class="dash-underline-tab is-active"
+                    role="tab"
+                    aria-selected="true"
+                    data-dash-tab="activity"
+                  >
+                    Activity
+                  </button>
+                  <button
+                    type="button"
+                    class="dash-underline-tab"
+                    role="tab"
+                    aria-selected="false"
+                    data-dash-tab="decks"
+                  >
+                    Decks
+                  </button>
+                  <button
+                    type="button"
+                    class="dash-underline-tab"
+                    role="tab"
+                    aria-selected="false"
+                    data-dash-tab="materials"
+                  >
+                    Materials
+                  </button>
+                </div>
+              </div>
+
+              <div data-dash-panel="activity">
+                <ul id="recent-activity-list" class="dash-feed-list"></ul>
+              </div>
+              <div data-dash-panel="decks" hidden>
+                <ul id="recent-decks-list" class="dash-feed-list"></ul>
+              </div>
+              <div data-dash-panel="materials" hidden>
+                <ul id="recent-materials-list" class="dash-feed-list"></ul>
+              </div>
+            </section>
+          </section>
+
+          <!-- Upload View -->
+          <section id="view-upload" class="view" data-view="upload">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Upload</h1>
+                <p class="page-subtitle">Upload a PDF, PPTX, DOCX or TXT file (up to 10 MB) to generate study flashcards.</p>
+              </div>
+            </div>
+
+            <div class="card upload-card">
+              <div
+                id="upload-dropzone"
+                class="dropzone"
+                tabindex="0"
+                role="button"
+                aria-label="Upload PDF, PPTX, DOCX or TXT file"
+              >
+                <input
+                  id="upload-file-input"
+                  type="file"
+                  accept=".pdf,.pptx,.docx,.txt"
+                  hidden
+                />
+                <div class="dropzone__icon">
+                  <i data-lucide="file-up"></i>
+                </div>
+                <p class="dropzone__title">Drag and drop your document here</p>
+                <p class="dropzone__hint">PDF, PPTX, DOCX or TXT, up to 10 MB</p>
+                <button id="upload-browse-btn" type="button" class="btn-secondary">
+                  <i data-lucide="folder-open"></i>
+                  <span>Choose File</span>
+                </button>
+              </div>
+
+              <div id="upload-file-info" class="file-pill" hidden>
+                <div class="file-pill__main">
+                  <span class="file-pill__icon">
+                    <i data-lucide="file-text"></i>
+                  </span>
+                  <div class="file-pill__text">
+                    <div id="upload-file-name" class="file-pill__name"></div>
+                    <div class="file-pill__meta">
+                      <span id="upload-file-type" class="badge"></span>
+                      <span id="upload-file-size" class="file-pill__size"></span>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  id="upload-clear-btn"
+                  type="button"
+                  class="icon-btn"
+                  aria-label="Remove selected file"
+                >
+                  <i data-lucide="x"></i>
+                </button>
+              </div>
+
+              <div id="upload-status" class="upload-status" role="status" aria-live="polite" hidden></div>
+
+              <div class="upload-divider"><span>or</span></div>
+
+              <div class="upload-paste-group">
+                <div class="form-label-row">
+                  <label for="upload-paste-input" class="form-label">Paste study notes</label>
+                  <span id="upload-paste-count" class="form-hint" aria-live="polite">0 / 50 min characters</span>
+                </div>
+                <textarea
+                  id="upload-paste-input"
+                  class="form-input upload-textarea"
+                  rows="6"
+                  placeholder="Paste at least 50 characters of notes, lecture summaries, or concepts here..."
+                ></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="upload-space-select" class="form-label">Study Space (optional)</label>
+                <select id="upload-space-select" class="form-input">
+                  <option value="">Unassigned</option>
+                </select>
+              </div>
+
+              <div class="upload-actions">
+                <button id="generate-btn" type="button" class="btn-primary" disabled>
+                  <i data-lucide="sparkles"></i>
+                  <span id="generate-btn-label">Generate Flashcards</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Flashcards View -->
+          <section id="view-flashcards" class="view" data-view="flashcards">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Flashcards</h1>
+                <p id="deck-subtitle" class="page-subtitle">Review your generated flashcard deck.</p>
+              </div>
+              <div class="page-actions">
+                <button id="export-csv-btn" type="button" class="btn-secondary" disabled>
+                  <i data-lucide="download"></i>
+                  <span>Export CSV</span>
+                </button>
+                <a href="#upload" class="btn-secondary">
+                  <i data-lucide="upload"></i>
+                  <span>Upload Document</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Deck library: search, sort, open, delete -->
+            <div id="deck-library" class="card deck-library" hidden>
+              <div class="panel-header">
+                <div class="panel-title-wrap">
+                  <h2 class="panel-title">Deck Library</h2>
+                  <span id="deck-library-count" class="panel-caption">0 decks</span>
+                </div>
+              </div>
+
+              <div id="deck-library-status" class="upload-status view-status-bar" role="status" aria-live="polite" hidden></div>
+
+              <div class="deck-library__toolbar">
+                <input
+                  id="deck-search-input"
+                  type="search"
+                  class="form-input deck-library__search"
+                  placeholder="Search decks by title..."
+                  aria-label="Search decks by title"
+                />
+                <select id="deck-sort-select" class="form-input deck-library__sort" aria-label="Sort decks">
+                  <option value="newest">Newest</option>
+                  <option value="most-cards">Most cards</option>
+                </select>
+              </div>
+
+              <ul id="deck-library-list" class="item-list"></ul>
+            </div>
+
+            <!-- Empty state when no deck is saved -->
+            <div id="flashcards-empty" class="card empty-state">
+              <div class="empty-state__icon">
+                <i data-lucide="layers"></i>
+              </div>
+              <h2 class="empty-state__title">No deck selected</h2>
+              <p class="empty-state__text">
+                Upload a PDF, PPTX, DOCX or TXT document to generate flashcards and start studying.
+              </p>
+              <a href="#upload" class="btn-primary">
+                <i data-lucide="upload"></i>
+                <span>Upload Document</span>
+              </a>
+            </div>
+
+            <!-- Active flashcard deck organized into 3 visual sections -->
+            <div id="flashcards-workspace" class="flashcards-workspace" hidden>
+
+              <!-- Section A: Deck Overview -->
+              <section id="fc-overview-card" class="card fc-overview" aria-label="Deck overview">
+                <div class="fc-overview__header">
+                  <div class="fc-overview__title-group">
+                    <span class="fc-overview__eyebrow">Active Study Deck</span>
+                    <h2 id="fc-deck-title" class="fc-overview__title">Study Deck</h2>
+                  </div>
+                  <p id="fc-encouragement" class="fc-encouragement" aria-live="polite">
+                    Tap the card or press Space to test your recall.
+                  </p>
+                </div>
+
+                <div class="fc-overview__metrics">
+                  <div class="fc-metric">
+                    <span class="fc-metric__label">Total Cards</span>
+                    <span id="fc-total-count" class="fc-metric__value">0</span>
+                  </div>
+                  <div class="fc-metric fc-metric--known">
+                    <span class="fc-metric__label">Mastered</span>
+                    <span id="deck-known-count" class="fc-metric__value">0</span>
+                  </div>
+                  <div class="fc-metric fc-metric--revision">
+                    <span class="fc-metric__label">Still Learning</span>
+                    <span id="deck-revision-count" class="fc-metric__value">0</span>
+                  </div>
+                  <div class="fc-metric fc-metric--progress">
+                    <span class="fc-metric__label">Remaining</span>
+                    <span id="fc-rated-percent" class="fc-metric__value">0</span>
+                  </div>
+                </div>
+
+                <div class="fc-overview__progress">
+                  <div class="fc-overview__progress-labels">
+                    <span id="card-counter" class="flashcard-counter">Card 0 of 0</span>
+                    <span id="fc-progress-caption" class="fc-overview__caption">0 of 0 cards rated (0%)</span>
+                  </div>
+                  <div class="progress-track progress-track--full fc-progress-track">
+                    <div id="flashcard-progress-fill" class="progress-fill fc-progress-fill" style="width: 0%;"></div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Deck Completion Summary & Celebration (shown on finishing deck) -->
+              <section id="fc-completion-card" class="card fc-completion" aria-live="polite" hidden>
+                <div class="fc-completion__hero">
+                  <div class="fc-completion__emblem" aria-hidden="true">🏆</div>
+                  <span class="badge badge--amber">Deck Complete</span>
+                  <h2 id="fc-complete-heading" class="fc-completion__title">Great study session!</h2>
+                  <p id="fc-complete-message" class="fc-completion__subtitle"></p>
+                </div>
+
+                <div class="fc-completion__stats">
+                  <div class="fc-completion__stat">
+                    <span class="fc-completion__stat-label">Total Studied</span>
+                    <span id="fc-complete-total" class="fc-completion__stat-value">0</span>
+                  </div>
+                  <div class="fc-completion__stat fc-completion__stat--known">
+                    <span class="fc-completion__stat-label">Mastered</span>
+                    <span id="fc-complete-known" class="fc-completion__stat-value">0</span>
+                  </div>
+                  <div class="fc-completion__stat fc-completion__stat--revision">
+                    <span class="fc-completion__stat-label">Still Learning</span>
+                    <span id="fc-complete-revision" class="fc-completion__stat-value">0</span>
+                  </div>
+                  <div class="fc-completion__stat fc-completion__stat--percent">
+                    <span class="fc-completion__stat-label">Mastery</span>
+                    <span id="fc-complete-percent" class="fc-completion__stat-value">0%</span>
+                  </div>
+                </div>
+
+                <div class="fc-completion__actions">
+                  <button id="fc-complete-revision-btn" type="button" class="btn-primary" hidden>
+                    <i data-lucide="repeat"></i>
+                    <span id="fc-complete-revision-label">Review Still Learning</span>
+                  </button>
+                  <button id="fc-complete-restart-btn" type="button" class="btn-primary">
+                    <i data-lucide="rotate-ccw"></i>
+                    <span>Restart Full Deck</span>
+                  </button>
+                  <button id="fc-complete-back-btn" type="button" class="btn-secondary">
+                    <i data-lucide="layers"></i>
+                    <span>Browse Cards</span>
+                  </button>
+                  <a href="#quiz" class="btn-secondary">
+                    <i data-lucide="circle-help"></i>
+                    <span>Take Quiz</span>
+                  </a>
+                </div>
+              </section>
+
+              <!-- Section B: Main Study Area (Stacked Queue + Active 3D Flip Card) -->
+              <section id="fc-study-stage" class="fc-study-stage" aria-label="Flashcard study area">
+                <div class="fc-queue-status-row">
+                  <span id="fc-queue-pill" class="badge">0 cards remaining in queue</span>
+                  <span id="fc-upcoming-hint" class="fc-upcoming-hint"></span>
+                </div>
+
+                <div id="fc-stack-container" class="fc-stack-container">
+                  <!-- Physical deck stack of upcoming queue cards behind the active card -->
+                  <div id="fc-queue-stack" class="fc-queue-stack" aria-hidden="true"></div>
+
+                  <div id="fc-flip-scene" class="fc-flip-scene">
+                  <article
+                    id="fc-flip-card"
+                    class="fc-flip-card"
+                    tabindex="0"
+                    role="button"
+                    aria-label="Flashcard. Press Space or click to flip between question and answer."
+                    aria-pressed="false"
+                  >
+                    <!-- Front Side: Question -->
+                    <div id="card-question-box" class="fc-face fc-face--front">
+                      <div class="fc-face__top">
+                        <span class="fc-side-pill">Question</span>
+                        <div class="flashcard-badges">
+                          <span id="card-topic" class="badge"></span>
+                          <span id="card-difficulty" class="badge badge--neutral"></span>
+                          <span id="fc-front-rating-pill" class="fc-rating-pill" hidden></span>
+                        </div>
+                      </div>
+
+                      <div class="fc-face__body">
+                        <p id="card-question" class="fc-prompt-text"></p>
+                      </div>
+
+                      <div class="fc-face__footer">
+                        <span class="fc-flip-cue">
+                          <i data-lucide="repeat-2"></i>
+                          <span>Tap to reveal</span>
+                        </span>
+                        <span class="fc-face__position" id="fc-front-index"></span>
+                      </div>
+                    </div>
+
+                    <!-- Back Side: Answer -->
+                    <div id="card-answer-box" class="fc-face fc-face--back" aria-hidden="true">
+                      <div class="fc-face__top">
+                        <span class="fc-side-pill fc-side-pill--answer">Answer</span>
+                        <div class="flashcard-badges">
+                          <span id="fc-back-topic" class="badge"></span>
+                          <span id="fc-back-rating-pill" class="fc-rating-pill" hidden></span>
+                        </div>
+                      </div>
+
+                      <div class="fc-face__body">
+                        <p id="card-answer" class="fc-answer-text"></p>
+                      </div>
+
+                      <div class="fc-face__footer">
+                        <span class="fc-flip-cue">
+                          <i data-lucide="repeat-2"></i>
+                          <span>Tap to show question</span>
+                        </span>
+                        <span class="fc-face__rate-prompt">How well did you know this?</span>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+                </div>
+
+                <!-- Live accessible rating feedback status -->
+                <div id="fc-rating-feedback" class="fc-rating-feedback" role="status" aria-live="polite"></div>
+
+                <!-- Primary Rating & Flip Actions -->
+                <div class="fc-action-bar">
+                  <div class="fc-rating-actions">
+                    <button id="mark-revision-btn" type="button" class="btn-secondary fc-rate-btn rating-btn rating-btn--revision">
+                      <i data-lucide="rotate-ccw"></i>
+                      <span>Still Learning</span>
+                      <kbd class="fc-btn-kbd" aria-hidden="true">R</kbd>
+                    </button>
+
+                    <button id="reveal-answer-btn" type="button" class="btn-secondary fc-flip-btn">
+                      <i data-lucide="repeat-2"></i>
+                      <span id="reveal-answer-label">Reveal Answer</span>
+                    </button>
+
+                    <button id="mark-known-btn" type="button" class="btn-secondary fc-rate-btn rating-btn rating-btn--known">
+                      <i data-lucide="check-circle-2"></i>
+                      <span>Got it</span>
+                      <kbd class="fc-btn-kbd" aria-hidden="true">K</kbd>
+                    </button>
+                  </div>
+
+                  <!-- Navigation & Shuffle Controls -->
+                  <div class="fc-nav-bar">
+                    <button id="prev-card-btn" type="button" class="btn-secondary fc-nav-btn">
+                      <i data-lucide="chevron-left"></i>
+                      <span>Previous</span>
+                    </button>
+
+                    <button id="shuffle-cards-btn" type="button" class="btn-secondary fc-nav-btn">
+                      <i data-lucide="shuffle"></i>
+                      <span>Shuffle</span>
+                    </button>
+
+                    <button id="next-card-btn" type="button" class="btn-primary fc-nav-btn">
+                      <span id="next-card-label">Next</span>
+                      <i data-lucide="chevron-right"></i>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Section C: Study Controls & Keyboard Shortcuts -->
+              <footer class="card fc-controls-footer" aria-label="Study controls and shortcuts">
+                <div class="fc-controls-footer__top">
+                  <div class="fc-controls-footer__progress">
+                    <span class="fc-controls-footer__dot" aria-hidden="true"></span>
+                    <span id="fc-footer-progress">0 of 0 cards rated</span>
+                  </div>
+                  <div class="fc-controls-footer__buttons">
+                    <button id="fc-review-learning-btn" type="button" class="btn-secondary btn-sm" hidden>
+                      <i data-lucide="repeat"></i>
+                      <span id="fc-review-learning-label">Review Still Learning</span>
+                    </button>
+                    <button id="fc-view-summary-btn" type="button" class="btn-secondary btn-sm" hidden>
+                      <i data-lucide="award"></i>
+                      <span>Completion Summary</span>
+                    </button>
+                    <button id="restart-deck-btn" type="button" class="btn-secondary btn-sm">
+                      <i data-lucide="rotate-ccw"></i>
+                      <span>Restart Deck</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="shortcuts-hint fc-shortcuts" aria-label="Flashcard keyboard shortcuts">
+                  <span class="fc-shortcuts__label">Shortcuts:</span>
+                  <span><kbd>Space</kbd> Flip</span>
+                  <span><kbd>&larr;</kbd> <kbd>&rarr;</kbd> Prev / Next</span>
+                  <span><kbd>K</kbd> Got it</span>
+                  <span><kbd>R</kbd> Still Learning</span>
+                  <span><kbd>S</kbd> Shuffle</span>
+                  <span><kbd>Home</kbd> Restart</span>
+                </div>
+              </footer>
+
+            </div>
+          </section>
+
+          <!-- Quiz View -->
+          <section id="view-quiz" class="view" data-view="quiz">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Quiz</h1>
+                <p id="quiz-subtitle" class="page-subtitle">
+                  Test your recall with AI-generated multiple-choice questions from your deck.
+                </p>
+              </div>
+            </div>
+
+            <!-- Empty state when no flashcard deck exists -->
+            <div id="quiz-empty" class="card empty-state">
+              <div class="empty-state__icon">
+                <i data-lucide="circle-help"></i>
+              </div>
+              <h2 class="empty-state__title">No flashcard deck available</h2>
+              <p class="empty-state__text">
+                Upload a study document first to generate flashcards, then come back here to take an interactive quiz.
+              </p>
+              <a href="#upload" class="btn-primary">
+                <i data-lucide="upload"></i>
+                <span>Upload Document</span>
+              </a>
+            </div>
+
+            <!-- Quiz Intro & Customization screen -->
+            <div id="quiz-intro" class="card quiz-intro-card" hidden>
+              <div class="quiz-intro-card__meta">
+                <div class="quiz-intro-card__heading">
+                  <span class="fc-overview__eyebrow">AI Quiz Setup</span>
+                  <h2 id="quiz-deck-title" class="quiz-intro-card__title"></h2>
+                  <p id="quiz-deck-info" class="quiz-intro-card__desc"></p>
+                </div>
+                <span id="quiz-card-limit-badge" class="badge"></span>
+              </div>
+
+              <div class="qz-config-grid">
+                <div id="quiz-deck-picker-wrap" class="qz-config-field qz-config-field--full" hidden>
+                  <label for="quiz-deck-select" class="form-label">Select Study Deck</label>
+                  <select id="quiz-deck-select" class="form-input"></select>
+                </div>
+
+                <div class="qz-config-field">
+                  <span class="form-label">Difficulty</span>
+                  <div id="quiz-difficulty-group" class="qz-pill-group" role="group" aria-label="Quiz difficulty">
+                    <button type="button" class="qz-choice-pill is-active" data-quiz-difficulty="all">All</button>
+                    <button type="button" class="qz-choice-pill" data-quiz-difficulty="Easy">Easy</button>
+                    <button type="button" class="qz-choice-pill" data-quiz-difficulty="Medium">Medium</button>
+                    <button type="button" class="qz-choice-pill" data-quiz-difficulty="Hard">Hard</button>
+                  </div>
+                </div>
+
+                <div class="qz-config-field">
+                  <span class="form-label">Number of Questions</span>
+                  <div id="quiz-count-group" class="qz-pill-group" role="group" aria-label="Number of questions">
+                    <button type="button" class="qz-choice-pill" data-quiz-count="3">3</button>
+                    <button type="button" class="qz-choice-pill is-active" data-quiz-count="5">5</button>
+                    <button type="button" class="qz-choice-pill" data-quiz-count="8">8</button>
+                    <button type="button" class="qz-choice-pill" data-quiz-count="10">10</button>
+                  </div>
+                </div>
+
+                <div class="qz-config-field">
+                  <span class="form-label">Timer Mode</span>
+                  <div id="quiz-timer-group" class="qz-pill-group" role="group" aria-label="Timer mode">
+                    <button type="button" class="qz-choice-pill is-active" data-quiz-timed="untimed">Untimed</button>
+                    <button type="button" class="qz-choice-pill" data-quiz-timed="timed">Timed</button>
+                  </div>
+                </div>
+
+                <div id="quiz-pace-field" class="qz-config-field" hidden>
+                  <span class="form-label">Time per Question</span>
+                  <div id="quiz-pace-group" class="qz-pill-group" role="group" aria-label="Seconds per question">
+                    <button type="button" class="qz-choice-pill" data-quiz-pace="30">30s</button>
+                    <button type="button" class="qz-choice-pill is-active" data-quiz-pace="45">45s</button>
+                    <button type="button" class="qz-choice-pill" data-quiz-pace="60">60s</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="quiz-status" class="upload-status" role="status" aria-live="polite" hidden></div>
+
+              <div class="quiz-actions qz-intro-actions">
+                <span id="quiz-config-summary" class="qz-config-summary"></span>
+                <button id="quiz-start-btn" type="button" class="btn-primary">
+                  <i data-lucide="play"></i>
+                  <span id="quiz-start-label">Start Quiz</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Active Question screen -->
+            <div id="quiz-active" class="quiz-workspace" hidden>
+              <!-- Progress, Score & Optional Countdown Timer -->
+              <div class="card qz-progress-panel">
+                <div class="qz-progress-header">
+                  <div class="qz-progress-title-row">
+                    <span id="quiz-counter" class="flashcard-counter">Question 1 of 5</span>
+                    <span id="quiz-q-topic" class="badge" hidden></span>
+                    <span id="quiz-q-difficulty" class="badge badge--neutral" hidden></span>
+                  </div>
+
+                  <div class="qz-header-right">
+                    <div id="quiz-timer-pill" class="qz-timer-pill" role="timer" aria-live="off" hidden>
+                      <i data-lucide="clock"></i>
+                      <span id="quiz-timer-display">00:00</span>
+                    </div>
+                    <span id="quiz-live-score" class="badge">Score: 0 / 0</span>
+                  </div>
+                </div>
+
+                <div class="progress-track progress-track--full fc-progress-track">
+                  <div id="quiz-progress-fill" class="progress-fill fc-progress-fill" style="width: 0%;"></div>
+                </div>
+
+                <div class="qz-live-metrics">
+                  <span id="quiz-stat-correct" class="qz-metric-chip qz-metric-chip--correct">0 Correct</span>
+                  <span id="quiz-stat-wrong" class="qz-metric-chip qz-metric-chip--wrong">0 Incorrect</span>
+                  <span id="quiz-stat-remaining" class="qz-metric-chip">0 Unanswered</span>
+                  <span id="quiz-timer-warning" class="qz-timer-warning" role="status" aria-live="polite" hidden></span>
+                </div>
+
+                <!-- Compact Question Navigator + Shuffle & Finish Controls -->
+                <div class="qz-nav-strip">
+                  <div id="quiz-navigator" class="qz-question-dots" role="navigation" aria-label="Question navigator"></div>
+                  <div class="qz-strip-actions">
+                    <button id="quiz-shuffle-btn" type="button" class="btn-secondary btn-sm">
+                      <i data-lucide="shuffle"></i>
+                      <span>Shuffle</span>
+                    </button>
+                    <button id="quiz-finish-btn" type="button" class="btn-secondary btn-sm">
+                      <i data-lucide="flag"></i>
+                      <span>Finish Quiz</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Prominent Question & Clickable Option Cards -->
+              <article id="quiz-question-card" class="card qz-question-card">
+                <div class="qz-question-header">
+                  <span id="quiz-question-overline" class="fc-side-pill">Question 1</span>
+                  <span id="quiz-answered-lock" class="badge badge--neutral" hidden>Answer Locked</span>
+                </div>
+
+                <p id="quiz-question" class="qz-question-text"></p>
+
+                <div id="quiz-options" class="quiz-options qz-options-grid"></div>
+
+                <!-- Rich Answer Feedback & Explanation -->
+                <div id="quiz-feedback" class="quiz-feedback qz-feedback-box" role="status" aria-live="polite" hidden>
+                  <div class="qz-feedback-box__header">
+                    <span id="quiz-feedback-title" class="qz-feedback-box__title"></span>
+                  </div>
+                  <p id="quiz-feedback-correct-line" class="qz-feedback-box__correct" hidden></p>
+                  <p id="quiz-feedback-explanation" class="qz-feedback-box__explanation"></p>
+                </div>
+
+                <!-- Question Navigation & Continue Bar -->
+                <div class="qz-bottom-bar">
+                  <div class="qz-step-controls">
+                    <button id="quiz-prev-btn" type="button" class="btn-secondary">
+                      <i data-lucide="chevron-left"></i>
+                      <span>Previous</span>
+                    </button>
+                    <button id="quiz-step-next-btn" type="button" class="btn-secondary">
+                      <span>Next</span>
+                      <i data-lucide="chevron-right"></i>
+                    </button>
+                  </div>
+
+                  <button id="quiz-next-btn" type="button" class="btn-primary qz-continue-btn" disabled>
+                    <span id="quiz-next-label">Continue</span>
+                    <i data-lucide="arrow-right"></i>
+                  </button>
+                </div>
+              </article>
+            </div>
+
+            <!-- Quiz Results screen -->
+            <div id="quiz-results" class="card quiz-results-card qz-results" hidden>
+              <div class="qz-results__hero">
+                <div id="quiz-results-emblem" class="qz-results__emblem" aria-hidden="true">🏆</div>
+                <span id="quiz-results-badge" class="badge badge--amber">Quiz Complete</span>
+                <h2 id="quiz-results-heading" class="qz-results__heading">Great effort!</h2>
+                <p id="quiz-results-message" class="qz-results__subtitle"></p>
+              </div>
+
+              <div class="qz-results__stats-grid">
+                <div class="fc-completion__stat">
+                  <span class="fc-completion__stat-label">Final Score</span>
+                  <span id="quiz-final-score" class="fc-completion__stat-value">0 / 0</span>
+                </div>
+                <div class="fc-completion__stat fc-completion__stat--percent">
+                  <span class="fc-completion__stat-label">Accuracy</span>
+                  <span id="quiz-final-percent" class="fc-completion__stat-value">0%</span>
+                </div>
+                <div class="fc-completion__stat fc-completion__stat--known">
+                  <span class="fc-completion__stat-label">Correct</span>
+                  <span id="quiz-res-correct" class="fc-completion__stat-value">0</span>
+                </div>
+                <div class="fc-completion__stat fc-completion__stat--revision">
+                  <span class="fc-completion__stat-label">Incorrect</span>
+                  <span id="quiz-res-wrong" class="fc-completion__stat-value">0</span>
+                </div>
+                <div class="fc-completion__stat">
+                  <span class="fc-completion__stat-label">Attempted</span>
+                  <span id="quiz-res-attempted" class="fc-completion__stat-value">0 / 0</span>
+                </div>
+                <div id="quiz-res-time-card" class="fc-completion__stat" hidden>
+                  <span class="fc-completion__stat-label">Time Taken</span>
+                  <span id="quiz-res-time" class="fc-completion__stat-value">00:00</span>
+                </div>
+              </div>
+
+              <!-- Primary Post-Quiz Actions -->
+              <div class="qz-results__actions">
+                <button id="quiz-review-btn" type="button" class="btn-secondary">
+                  <i data-lucide="list-checks"></i>
+                  <span id="quiz-review-btn-label">Review Answers</span>
+                </button>
+                <button id="quiz-retry-wrong-btn" type="button" class="btn-primary" hidden>
+                  <i data-lucide="repeat"></i>
+                  <span id="quiz-retry-wrong-label">Retry Incorrect</span>
+                </button>
+                <button id="quiz-retry-btn" type="button" class="btn-primary">
+                  <i data-lucide="rotate-ccw"></i>
+                  <span>Retake Quiz</span>
+                </button>
+                <a id="quiz-dashboard-link" href="#dashboard" class="btn-secondary">
+                  <i data-lucide="layout-dashboard"></i>
+                  <span>Return to Dashboard</span>
+                </a>
+              </div>
+
+              <!-- Topic-wise Performance Breakdown -->
+              <div id="quiz-topics-section" class="qz-results__section" hidden>
+                <div class="panel-title-wrap">
+                  <h3 class="panel-title">Topic-wise Performance</h3>
+                  <span class="panel-caption">Accuracy grouped by flashcard topic</span>
+                </div>
+                <div id="quiz-topics-list" class="topic-list"></div>
+              </div>
+
+              <!-- Expandable Full Answer & Explanation Review -->
+              <div id="quiz-review-section" class="qz-results__section" hidden>
+                <div class="panel-title-wrap">
+                  <h3 class="panel-title">Answer Review</h3>
+                  <span class="panel-caption">Your responses, correct answers, and explanations</span>
+                </div>
+                <div id="quiz-review-list" class="quiz-wrong-list"></div>
+              </div>
+
+              <!-- Incorrect Answers Summary -->
+              <div class="qz-results__section">
+                <div class="panel-title-wrap">
+                  <h3 class="panel-title">Incorrect Answers</h3>
+                  <p id="quiz-wrong-caption" class="panel-caption"></p>
+                </div>
+                <div id="quiz-wrong-list" class="quiz-wrong-list"></div>
+              </div>
+            </div>
+
+            <!-- Saved recent quiz scores -->
+            <div id="quiz-history-card" class="card quiz-history-card" hidden>
+              <div class="panel-header">
+                <div class="panel-title-wrap">
+                  <h2 class="panel-title">Recent Quiz Scores</h2>
+                  <span class="panel-caption">Saved attempts across your decks</span>
+                </div>
+              </div>
+              <ul id="quiz-history-list" class="item-list"></ul>
+            </div>
+          </section>
+
+          <!-- Analytics View -->
+          <section id="view-analytics" class="view" data-view="analytics">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Analytics</h1>
+                <p class="page-subtitle">Interactive view of your card mastery, quiz performance, and daily study habits.</p>
+              </div>
+              <div class="page-actions">
+                <button id="analytics-refresh-btn" type="button" class="btn-secondary">
+                  <i data-lucide="refresh-cw"></i>
+                  <span>Refresh</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="analytics-status" class="upload-status view-status-bar" role="status" aria-live="polite" hidden></div>
+
+            <div id="analytics-empty" class="card empty-state" hidden>
+              <div class="empty-state__icon">
+                <i data-lucide="bar-chart-3"></i>
+              </div>
+              <h2 class="empty-state__title">No study history yet</h2>
+              <p class="empty-state__text">
+                Upload a PDF to generate flashcards or take a quiz to see your learning analytics here.
+              </p>
+              <a href="#upload" class="btn-primary">
+                <i data-lucide="upload"></i>
+                <span>Upload PDF</span>
+              </a>
+            </div>
+
+            <div id="analytics-workspace" class="analytics-workspace" hidden>
+              <div id="analytics-streak-banner" class="card analytics-streak-banner">
+                <div class="panel-title-wrap">
+                  <h2 class="panel-title"><span aria-hidden="true">🔥</span> Study Streak</h2>
+                  <span id="analytics-streak-detail" class="panel-caption">0 days current · 0 days longest</span>
+                </div>
+                <span id="analytics-streak-badge" class="badge badge--neutral">Not studied today</span>
+              </div>
+
+              <div id="analytics-stats" class="analytics-stats-grid"></div>
+
+              <!-- Learning Insights -->
+              <section id="analytics-insights-card" class="card an-insights-card" aria-label="Learning insights">
+                <div class="panel-header">
+                  <div class="panel-title-wrap">
+                    <h2 class="panel-title"><span aria-hidden="true">💡</span> Learning Insights</h2>
+                    <span class="panel-caption">Derived directly from your study activity and ratings</span>
+                  </div>
+                </div>
+                <div id="analytics-insights" class="an-insights-grid"></div>
+              </section>
+
+              <div class="analytics-grid">
+                <!-- Interactive Card Mastery Breakdown Donut -->
+                <div id="analytics-breakdown-card" class="card an-panel-card">
+                  <div class="panel-header">
+                    <div class="panel-title-wrap">
+                      <h2 class="panel-title">Card Mastery Breakdown</h2>
+                      <span class="panel-caption">Hover or tap a segment to inspect</span>
+                    </div>
+                    <span id="analytics-breakdown-total" class="badge badge--neutral">0 cards</span>
+                  </div>
+                  <div id="analytics-breakdown" class="an-breakdown">
+                    <div id="analytics-donut-wrap" class="an-donut-wrap"></div>
+                    <div id="analytics-donut-legend" class="an-donut-legend"></div>
+                  </div>
+                </div>
+
+                <!-- Interactive Quiz Score Trend -->
+                <div class="card an-panel-card">
+                  <div class="panel-header">
+                    <div class="panel-title-wrap">
+                      <h2 class="panel-title">Quiz Score Trend</h2>
+                      <span class="panel-caption">Hover or tap any point to inspect score</span>
+                    </div>
+                    <span id="analytics-trend-summary" class="badge badge--neutral" hidden></span>
+                  </div>
+                  <div id="analytics-trend-inspector" class="an-inspector-pill" hidden></div>
+                  <div id="analytics-trend" class="trend-chart-wrap"></div>
+                </div>
+
+                <!-- Interactive Topic Mastery Explorer -->
+                <div class="card an-panel-card an-panel-card--wide">
+                  <div class="panel-header">
+                    <div class="panel-title-wrap">
+                      <h2 class="panel-title">Topic Mastery Explorer</h2>
+                      <span id="analytics-topics-caption" class="panel-caption">Known cards per topic</span>
+                    </div>
+                    <div class="an-topic-toolbar">
+                      <input
+                        id="analytics-topic-search"
+                        type="search"
+                        class="form-input an-topic-search"
+                        placeholder="Filter topics..."
+                        aria-label="Filter topics by name"
+                      />
+                    </div>
+                  </div>
+                  <div id="analytics-topic-filters" class="an-filter-pills" role="tablist" aria-label="Filter topics by status">
+                    <button type="button" class="an-filter-pill is-active" data-topic-filter="all">All</button>
+                    <button type="button" class="an-filter-pill" data-topic-filter="mastered">Mastered</button>
+                    <button type="button" class="an-filter-pill" data-topic-filter="weak">Needs Revision</button>
+                    <button type="button" class="an-filter-pill" data-topic-filter="unrated">Unrated</button>
+                  </div>
+                  <div id="analytics-topics" class="topic-list an-topics-scroll"></div>
+                </div>
+
+                <div class="card an-panel-card">
+                  <div class="panel-header">
+                    <div class="panel-title-wrap">
+                      <h2 class="panel-title">Weak Topics</h2>
+                      <span class="panel-caption">Cards marked for revision &amp; mastery %</span>
+                    </div>
+                    <span id="analytics-weak-count" class="badge badge--amber" hidden></span>
+                  </div>
+                  <div id="analytics-weak" class="an-topic-cards"></div>
+                </div>
+
+                <div class="card an-panel-card">
+                  <div class="panel-header">
+                    <div class="panel-title-wrap">
+                      <h2 class="panel-title">Mastered Topics</h2>
+                      <span class="panel-caption">100% mastered areas across your decks</span>
+                    </div>
+                    <span id="analytics-mastered-count" class="badge badge--easy" hidden></span>
+                  </div>
+                  <div id="analytics-mastered" class="an-topic-cards"></div>
+                </div>
+              </div>
+
+              <!-- Interactive Study Activity Heatmap + 7-Day Summary -->
+              <div id="analytics-heatmap-card" class="card an-heatmap-card">
+                <div class="panel-header an-heatmap-header">
+                  <div class="panel-title-wrap">
+                    <h2 class="panel-title">Study Activity</h2>
+                    <span id="analytics-heatmap-caption" class="panel-caption">Recorded daily study and quiz actions</span>
+                  </div>
+                  <div class="an-heatmap-meta">
+                    <span id="analytics-active-days-badge" class="badge">0 active days</span>
+                    <div id="analytics-activity-tabs" class="an-activity-tabs" role="tablist" aria-label="Activity view mode">
+                      <button type="button" class="an-activity-tab is-active" data-activity-mode="both">All</button>
+                      <button type="button" class="an-activity-tab" data-activity-mode="heatmap">Heatmap</button>
+                      <button type="button" class="an-activity-tab" data-activity-mode="week">7 Days</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="an-activity-inspector-row">
+                  <div id="analytics-activity-inspector" class="an-inspector-pill">
+                    Hover or tap any day to inspect recorded actions
+                  </div>
+                  <div class="an-heatmap-legend" aria-label="Activity intensity legend">
+                    <span>Less</span>
+                    <span class="an-heat-cell an-heat-cell--0" title="0 actions"></span>
+                    <span class="an-heat-cell an-heat-cell--1" title="1-2 actions"></span>
+                    <span class="an-heat-cell an-heat-cell--2" title="3-5 actions"></span>
+                    <span class="an-heat-cell an-heat-cell--3" title="6-9 actions"></span>
+                    <span class="an-heat-cell an-heat-cell--4" title="10+ actions"></span>
+                    <span>More</span>
+                  </div>
+                </div>
+
+                <div id="analytics-heatmap" class="an-heatmap-wrap"></div>
+
+                <div id="analytics-week-strip" class="an-week-strip">
+                  <span class="an-week-strip__label">Last 7 days</span>
+                  <div id="analytics-week" class="activity-bars an-week-bars"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Revision View -->
+          <section id="view-revision" class="view" data-view="revision">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Revision</h1>
+                <p class="page-subtitle">Review cards marked for revision and questions missed in quizzes.</p>
+              </div>
+            </div>
+
+            <div id="revision-status" class="upload-status view-status-bar" role="status" aria-live="polite" hidden></div>
+
+            <div id="revision-empty" class="card empty-state" hidden>
+              <div class="empty-state__icon">
+                <i data-lucide="repeat"></i>
+              </div>
+              <h2 class="empty-state__title">Nothing to revise</h2>
+              <p class="empty-state__text">
+                Cards marked "Need Revision" and questions missed in quizzes will appear here.
+              </p>
+            </div>
+
+            <div id="revision-topic-filter-bar" class="card an-rev-filter-bar" hidden>
+              <span id="revision-topic-filter-label" class="an-rev-filter-bar__label"></span>
+              <button id="revision-topic-clear-btn" type="button" class="btn-secondary btn-sm">
+                Show all topics
+              </button>
+            </div>
+
+            <div id="revision-workspace" class="revision-workspace" hidden>
+              <div id="revision-progress-card" class="dash-flat-panel">
+                <div class="dash-flat-panel__head">
+                  <div class="dash-flat-panel__title-group">
+                    <h2 class="dash-flat-panel__title">
+                      <i data-lucide="repeat"></i>
+                      <span>Revision Progress</span>
+                    </h2>
+                    <span id="revision-progress-caption" class="dash-flat-panel__meta">0 items due</span>
+                  </div>
+                  <div class="dash-flat-panel__actions">
+                    <span id="revision-progress-pct" class="dash-pct-label">0%</span>
+                    <a href="#flashcards" class="dash-text-btn">Continue Revision &rarr;</a>
+                  </div>
+                </div>
+                <div class="progress-track progress-track--full dash-goal-track">
+                  <div id="revision-progress-fill" class="progress-fill" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="panel-header">
+                  <div class="panel-title-wrap">
+                    <h2 class="panel-title">Cards to revise</h2>
+                    <span id="revision-cards-count" class="panel-caption">0 cards</span>
+                  </div>
+                </div>
+                <div id="revision-cards-list" class="revision-list"></div>
+              </div>
+
+              <div class="card">
+                <div class="panel-header">
+                  <div class="panel-title-wrap">
+                    <h2 class="panel-title">Missed in quizzes</h2>
+                    <span id="revision-wrong-count" class="panel-caption">0 questions</span>
+                  </div>
+                </div>
+                <div id="revision-wrong-list" class="quiz-wrong-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Learning Techniques View -->
+          <section id="view-techniques" class="view" data-view="techniques">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Learning Techniques</h1>
+                <p class="page-subtitle">
+                  Use the Pomodoro timer to stay focused and apply Active Recall and the Feynman Technique while studying.
+                </p>
+              </div>
+            </div>
+
+            <!-- 1. Pomodoro Technique (Interactive Timer) -->
+            <article class="card pomodoro-card" aria-label="Pomodoro Technique timer">
+              <div class="pomodoro-header">
+                <div class="panel-title-wrap">
+                  <h2 class="panel-title">Pomodoro Technique</h2>
+                  <span id="pomodoro-phase-label" class="panel-caption">25-minute focus session</span>
+                </div>
+                <span id="pomodoro-session-count" class="badge">0 focus sessions today</span>
+              </div>
+
+              <div class="pomodoro-modes" role="tablist" aria-label="Pomodoro mode">
+                <button type="button" class="pomodoro-mode-btn is-active" data-pomodoro-mode="focus">
+                  Focus (25m)
+                </button>
+                <button type="button" class="pomodoro-mode-btn" data-pomodoro-mode="short_break">
+                  Short Break (5m)
+                </button>
+                <button type="button" class="pomodoro-mode-btn" data-pomodoro-mode="long_break">
+                  Long Break (15m)
+                </button>
+              </div>
+
+              <div class="pomodoro-clock">
+                <div class="pomodoro-ring-wrap">
+                  <svg class="pomodoro-ring" viewBox="0 0 160 160" aria-hidden="true">
+                    <circle class="pomodoro-ring__track" cx="80" cy="80" r="70" />
+                    <circle id="pomodoro-ring-fill" class="pomodoro-ring__fill" cx="80" cy="80" r="70" />
+                  </svg>
+                  <div id="pomodoro-display" class="pomodoro-time" aria-live="off">25:00</div>
+                </div>
+                <div class="progress-track progress-track--full">
+                  <div id="pomodoro-progress-fill" class="progress-fill" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <div class="pomodoro-controls">
+                <button id="pomodoro-toggle-btn" type="button" class="btn-primary">
+                  <i data-lucide="play"></i>
+                  <span id="pomodoro-toggle-label">Start</span>
+                </button>
+                <button id="pomodoro-reset-btn" type="button" class="btn-secondary">
+                  <i data-lucide="rotate-ccw"></i>
+                  <span>Reset</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- 2. Active Recall & 3. Feynman Technique (Study Guides) -->
+            <div class="technique-grid">
+              <article class="card technique-card">
+                <div class="technique-card__top">
+                  <h2 class="technique-card__name">Active Recall</h2>
+                  <span class="badge badge--neutral">Study Guide</span>
+                </div>
+                <p class="technique-card__desc">
+                  Test your memory directly before checking your notes. Retrieving information strengthens long-term retention far better than passive re-reading.
+                </p>
+                <ol class="technique-steps">
+                  <li>Read a section once, then close your book or notes.</li>
+                  <li>Write down or speak aloud everything you remember.</li>
+                  <li>Reopen your material and highlight what you missed or got wrong.</li>
+                  <li>Turn weak points into Recallix flashcards and revisit them later.</li>
+                </ol>
+              </article>
+
+              <article class="card technique-card">
+                <div class="technique-card__top">
+                  <h2 class="technique-card__name">Feynman Technique</h2>
+                  <span class="badge badge--neutral">Study Guide</span>
+                </div>
+                <p class="technique-card__desc">
+                  Understand difficult concepts deeply by breaking them down into clear, plain language as if teaching someone else.
+                </p>
+                <ol class="technique-steps">
+                  <li>Write the concept name at the top of a blank page.</li>
+                  <li>Explain it in simple words without relying on textbook jargon.</li>
+                  <li>Spot gaps where your explanation slows down, then review the source.</li>
+                  <li>Simplify further with everyday examples until the idea clicks.</li>
+                </ol>
+              </article>
+            </div>
+          </section>
+
+          <!-- Study Spaces View -->
+          <section id="view-spaces" class="view" data-view="spaces">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Study Spaces</h1>
+                <p class="page-subtitle">Organize your uploaded documents and flashcard decks by course or subject.</p>
+              </div>
+            </div>
+
+            <div id="spaces-status" class="upload-status view-status-bar" role="status" aria-live="polite" hidden></div>
+
+            <div class="card">
+              <form id="space-create-form" class="space-form">
+                <div class="space-form__field">
+                  <label for="space-name-input" class="form-label">Space name</label>
+                  <input
+                    id="space-name-input"
+                    type="text"
+                    maxlength="80"
+                    class="form-input"
+                    placeholder="e.g. Biology 101"
+                    required
+                  />
+                </div>
+                <div class="space-form__field">
+                  <label for="space-desc-input" class="form-label">Description (optional)</label>
+                  <input
+                    id="space-desc-input"
+                    type="text"
+                    maxlength="240"
+                    class="form-input"
+                    placeholder="Midterm notes and lecture slides"
+                  />
+                </div>
+                <button id="space-create-btn" type="submit" class="btn-primary">
+                  <i data-lucide="folder-plus"></i>
+                  <span>Create Space</span>
+                </button>
+              </form>
+
+              <div id="spaces-empty" class="empty-state" hidden>
+                <div class="empty-state__icon">
+                  <i data-lucide="folder"></i>
+                </div>
+                <h2 class="empty-state__title">No study spaces yet</h2>
+                <p class="empty-state__text">
+                  Create a Study Space above to group related documents and flashcard decks together.
+                </p>
+              </div>
+
+              <div id="spaces-grid" class="spaces-grid"></div>
+            </div>
+          </section>
+
+          <!-- Document Library View -->
+          <section id="view-documents" class="view" data-view="documents">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Document Library</h1>
+                <p class="page-subtitle">Browse uploaded documents, assign Study Spaces, or open their flashcards.</p>
+              </div>
+              <a href="#upload" class="btn-primary">
+                <i data-lucide="upload"></i>
+                <span>Upload Document</span>
+              </a>
+            </div>
+
+            <div id="documents-status" class="upload-status view-status-bar" role="status" aria-live="polite" hidden></div>
+
+            <div class="card">
+              <div class="doc-toolbar">
+                <input
+                  id="doc-search-input"
+                  type="search"
+                  class="form-input doc-toolbar__search"
+                  placeholder="Search documents by filename..."
+                  aria-label="Search documents by filename"
+                />
+                <select id="doc-space-filter" class="form-input doc-toolbar__filter" aria-label="Filter documents by Study Space">
+                  <option value="all">All Spaces</option>
+                  <option value="unassigned">Unassigned</option>
+                </select>
+              </div>
+
+              <div id="documents-empty" class="empty-state" hidden>
+                <div class="empty-state__icon">
+                  <i data-lucide="files"></i>
+                </div>
+                <h2 class="empty-state__title">No documents found</h2>
+                <p class="empty-state__text">
+                  Upload a PDF, PPTX, DOCX, or TXT file to build your Document Library.
+                </p>
+                <a href="#upload" class="btn-primary">
+                  <i data-lucide="upload"></i>
+                  <span>Upload Document</span>
+                </a>
+              </div>
+
+              <ul id="documents-list" class="item-list"></ul>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Delete deck confirmation dialog -->
+  <dialog id="delete-deck-dialog" class="modal-dialog" aria-labelledby="delete-deck-title">
+    <div class="modal-dialog__body">
+      <h2 id="delete-deck-title" class="modal-dialog__title">Delete deck?</h2>
+      <p id="delete-deck-message" class="modal-dialog__text"></p>
+      <div class="modal-dialog__actions">
+        <button id="delete-deck-cancel" type="button" class="btn-secondary btn-sm">Cancel</button>
+        <button id="delete-deck-confirm" type="button" class="btn-danger btn-sm">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Delete study space confirmation dialog -->
+  <dialog id="delete-space-dialog" class="modal-dialog" aria-labelledby="delete-space-title">
+    <div class="modal-dialog__body">
+      <h2 id="delete-space-title" class="modal-dialog__title">Delete study space?</h2>
+      <p id="delete-space-message" class="modal-dialog__text"></p>
+      <div class="modal-dialog__actions">
+        <button id="delete-space-cancel" type="button" class="btn-secondary btn-sm">Cancel</button>
+        <button id="delete-space-confirm" type="button" class="btn-danger btn-sm">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Delete document confirmation dialog -->
+  <dialog id="delete-doc-dialog" class="modal-dialog" aria-labelledby="delete-doc-title">
+    <div class="modal-dialog__body">
+      <h2 id="delete-doc-title" class="modal-dialog__title">Delete document?</h2>
+      <p id="delete-doc-message" class="modal-dialog__text"></p>
+      <div class="modal-dialog__actions">
+        <button id="delete-doc-cancel" type="button" class="btn-secondary btn-sm">Cancel</button>
+        <button id="delete-doc-confirm" type="button" class="btn-danger btn-sm">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Finish unfinished quiz confirmation dialog -->
+  <dialog id="finish-quiz-dialog" class="modal-dialog" aria-labelledby="finish-quiz-title">
+    <div class="modal-dialog__body">
+      <h2 id="finish-quiz-title" class="modal-dialog__title">Finish quiz early?</h2>
+      <p id="finish-quiz-message" class="modal-dialog__text"></p>
+      <div class="modal-dialog__actions">
+        <button id="finish-quiz-cancel" type="button" class="btn-secondary btn-sm">Keep Answering</button>
+        <button id="finish-quiz-confirm" type="button" class="btn-primary btn-sm">Finish &amp; Grade</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast notification container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Lucide icons CDN + ES module scripts -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script type="module" src="js/ui.js"></script>
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/study-goal.js"></script>
+  <script type="module" src="js/spaces.js"></script>
+  <script type="module" src="js/documents.js"></script>
+  <script type="module" src="js/flashcards.js?v=3"></script>
+  <script type="module" src="js/quiz.js?v=4"></script>
+  <script type="module" src="js/analytics.js?v=6"></script>
+  <script type="module" src="js/revision.js?v=5"></script>
+  <script type="module" src="js/techniques.js"></script>
+</body>
+</html>

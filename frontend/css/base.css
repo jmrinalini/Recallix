@@ -1,0 +1,232 @@
+/* ==========================================================================
+   Recallix Base Styles & Design System Tokens (Premium + Interactive)
+   ========================================================================== */
+
+:root {
+  /* Surfaces & Canvas (Warm Alabaster + Crisp White) */
+  --bg-page: #faf9f6;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #f3f1ec;
+  --bg-hover: #f7f5f0;
+
+  /* Ink & Brand Navy */
+  --text-primary: #182230;
+  --text-muted: #5c6878;
+  --placeholder: #8e99a8;
+  --navy: #0d2137;
+  --navy-hover: #163354;
+  --navy-soft: #ebf0f5;
+  --navy-border: #d5e0ec;
+
+  /* Interactive Accent: Royal Violet */
+  --violet: #6d28d9;
+  --violet-hover: #5b21b6;
+  --violet-soft: #f3eeff;
+  --violet-border: #ddd0fa;
+  --violet-ring: rgba(109, 40, 217, 0.18);
+
+  /* Motivation & Rewards: Subtle Amber */
+  --amber: #b45309;
+  --amber-accent: #f59e0b;
+  --amber-soft: #fffbeb;
+  --amber-border: #fde68a;
+
+  /* Borders & Overlays */
+  --border: #e6e3dc;
+  --border-hover: #cfcac0;
+  --backdrop: rgba(13, 33, 55, 0.42);
+
+  /* Primary CTA tokens (separate so --navy headings stay bright in dark mode) */
+  --btn-primary-bg: #0d2137;
+  --btn-primary-hover: #163354;
+  --btn-primary-border: #081523;
+  --btn-primary-text: #ffffff;
+
+  /* Semantic Feedback */
+  --success: #15803d;
+  --success-soft: #ecfdf3;
+  --success-border: #bbf7d0;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --danger-border: #fecaca;
+  --on-feedback: #ffffff;
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Spacing scale (4px grid) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  /* Border radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Layered navy-tinted shadows */
+  --shadow-xs: 0 1px 2px rgba(13, 33, 55, 0.04);
+  --shadow-sm: 0 1px 3px rgba(13, 33, 55, 0.05), 0 1px 2px rgba(13, 33, 55, 0.03);
+  --shadow-md: 0 8px 24px -4px rgba(13, 33, 55, 0.08), 0 2px 6px -1px rgba(13, 33, 55, 0.04);
+  --shadow-lg: 0 16px 36px -6px rgba(13, 33, 55, 0.12), 0 4px 10px -2px rgba(13, 33, 55, 0.05);
+
+  /* Motion & micro-interactions */
+  --transition-fast: 140ms cubic-bezier(0.2, 0, 0, 1);
+  --transition: 180ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-spring: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dark mode colour palette */
+[data-theme="dark"] {
+  --bg-page: #0b111e;
+  --bg-surface: #121b2d;
+  --bg-elevated: #172339;
+  --bg-subtle: #1a263d;
+  --bg-hover: #172238;
+
+  --text-primary: #e2e8f0;
+  --text-muted: #94a3b8;
+  --placeholder: #64748b;
+  --navy: #f1f5f9;
+  --navy-hover: #ffffff;
+  --navy-soft: #1e2d47;
+  --navy-border: #2c4063;
+
+  --violet: #a78bfa;
+  --violet-hover: #c4b5fd;
+  --violet-soft: rgba(139, 92, 246, 0.16);
+  --violet-border: rgba(167, 139, 250, 0.32);
+  --violet-ring: rgba(167, 139, 250, 0.24);
+
+  --amber: #fbbf24;
+  --amber-accent: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.15);
+  --amber-border: rgba(251, 191, 36, 0.35);
+
+  --border: #23314b;
+  --border-hover: #35486b;
+  --backdrop: rgba(2, 6, 23, 0.68);
+
+  --btn-primary-bg: #7c3aed;
+  --btn-primary-hover: #6d28d9;
+  --btn-primary-border: #5b21b6;
+  --btn-primary-text: #ffffff;
+
+  --success: #4ade80;
+  --success-soft: rgba(34, 197, 94, 0.14);
+  --success-border: rgba(74, 222, 128, 0.35);
+  --danger: #f87171;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --danger-border: rgba(248, 113, 113, 0.35);
+  --on-feedback: #0b111e;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 10px 28px -4px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 42px -6px rgba(0, 0, 0, 0.55);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+}
+
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+/* Uniform crisp Lucide icon stroke weight */
+svg.lucide {
+  stroke-width: 1.85;
+}
+
+::selection {
+  background-color: var(--violet-soft);
+  color: var(--violet);
+}
+
+:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+/* Respect OS reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
