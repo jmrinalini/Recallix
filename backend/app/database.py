@@ -1,9 +1,10 @@
 import sqlite3
+import os
 from contextlib import closing
 from datetime import datetime, timedelta
 from pathlib import Path
 
-DB = Path(__file__).resolve().parents[1] / "recallix.db"
+DB = Path(os.environ.get("RECALLIX_DB_PATH", Path(__file__).resolve().parents[1] / "recallix.db"))
 GAPS = [0, 1, 3, 7]  # days until next review, by correct answers in a row
 
 
